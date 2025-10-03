@@ -15,8 +15,12 @@ namespace Ums.BLL.MapProfiles.CourseProfiles
         public  CourseProfile() {
             CreateMap<Course, CoursesDetails>();
             CreateMap<CreateCourse, Course>();
+           CreateMap<UpdateCourse, Course>();
+
+
             CreateMap<AssignCourses,AssignCoursesDetails>();
             CreateMap<CreateAssignCourse, AssignToCourse>();
+           
         }
     }
 }

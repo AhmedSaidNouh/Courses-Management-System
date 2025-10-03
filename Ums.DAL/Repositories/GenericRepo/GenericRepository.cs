@@ -22,9 +22,19 @@ namespace Ums.DAL.Repositories.GenericRepository
             await _context.AddAsync(Entity);
         }
 
-        public async Task<T?> GetById(int Id)
+        public async Task<T?> GetByIdAsync(int Id)
         {
             return await _context.Set<T>().FindAsync(Id);
+        }
+
+        public void Update(T Entity)
+        {
+           _context.Set<T>().Update(Entity);
+        }
+
+        public void Delete(T Entity)
+        {
+            _context.Set<T>().Remove(Entity);
         }
     }
 }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Ums.BLL;
 using Ums.BLL.Services.CourseServices;
+using Ums.BLL.Services.Manger_Services;
 using Ums.BLL.Services.StudentServices;
 using Ums.DAL.Data.Contexts;
 using Ums.DAL.Repositories.CourseRepo;
@@ -26,8 +27,8 @@ namespace Ums.PL
 
                 });
             builder.Services.AddScoped<IunitOfWork,UnitOfWork>();
-            builder.Services.AddScoped<ICourseService,CourseService>();
-            builder.Services.AddScoped<IstudentService,StudentService>();   
+            builder.Services.AddScoped<IMangerService,MangerService>();
+         
             builder.Services.AddAutoMapper(typeof(AssemblyReference).Assembly);
                 
             #endregion
@@ -52,7 +53,7 @@ namespace Ums.PL
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{StudId?}");
+                pattern: "{controller=Home}/{action=Index}/{Id?}");
 
             #endregion
             app.Run();

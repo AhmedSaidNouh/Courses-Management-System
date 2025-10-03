@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Ums.BLL.DataTransferObject.Students
+namespace Ums.BLL.DataTransferObject.StudentDto
 {
     public class StudentsDetails
     {
