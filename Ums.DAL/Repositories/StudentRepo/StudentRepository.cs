@@ -22,21 +22,25 @@ namespace Ums.DAL.Repositories.StudentRepo
      
         public async Task<IEnumerable<AssignCourses>> GetAssignCoursesAsync(int StudId)
         {
-            var data = await _context.AssignToCourses.Where(o=>o.StudentId==StudId).Join(_context.courses, o => o.CourseId, i => i.Id,
+            var data = await _context.AssignToCourses.Where(o => o.StudentId == StudId).Join(_context.courses, o => o.CourseId, i => i.Id,
                 (As, C) => new AssignCourses()
                 {
                     CourseId = C.Id,
                     Name = C.Name,
                     AssignDate = DateOnly.FromDateTime(As.AssignTime),
-                    Code=C.Code
+                    Code = C.Code
 
 
 
 
 
                 }
-                ).ToListAsync(); 
-           return data;
+                ).ToListAsync();
+
+
+
+
+            return data;
         }
 
       

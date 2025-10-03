@@ -11,8 +11,9 @@ namespace Ums.DAL.Repositories.GenericRepository
     {
          Task<IEnumerable<T>> GetAllAsync();
          Task AddAsync(T Entity);
-        Task<T?> GetById(int Id);
-
+        Task<T?> GetByIdAsync(int Id);
+        void Update(T Entity); 
+        void Delete(T Entity);
     }
 
 }

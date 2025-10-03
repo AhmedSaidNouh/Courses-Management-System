@@ -1,21 +1,24 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.Reflection.Metadata.Ecma335;
 using System.Threading.Tasks;
 using Ums.BLL.DataTransferObject.courses;
 using Ums.BLL.DataTransferObject.StudentDto;
 using Ums.BLL.Services.CourseServices;
+using Ums.BLL.Services.Manger_Services;
 using Ums.BLL.Services.StudentServices;
 using Ums.DAL.Repositories.CourseRepo;
 using Ums.PL.ModelsViews;
+using Ums.PL.ModelsViews.Studnet;
 
 namespace Ums.PL.Controllers
 {
-    public class StudentController(IstudentService _service,ICourseService _coursesServes,ILogger<StudentController> _log,IHostEnvironment _env) : Controller
+    public class StudentController(IMangerService _service,ILogger<StudentController> _log,IHostEnvironment _env) : Controller
     {
         public async Task<IActionResult> Index()
         {
-            var students = await _service.GetAllStudentAsync();
+            var students = await _service.StudentService.GetAllStudentAsync();
 
             return View(students);
         }
@@ -40,7 +43,18 @@ namespace Ums.PL.Controllers
                         Email = studentModelView.Email,
                     };
 
-                  await  _service.InsertStudentAsync(CreateStudent);
+              var check=    await  _service.StudentService.InsertStudentAsync(CreateStudent);
+                    if (check > 0)
+                    {
+                        TempData["Message"] = "The Student Create Successfully";
+                        TempData["Status"] = "success";
+                    }
+                    else
+
+                    {
+                        TempData["Message"] = "The Student does not Create Successfully";
+                        TempData["Status"] = "danger";
+                    }
                     return RedirectToAction("Index");
 
                 }
@@ -65,17 +79,141 @@ namespace Ums.PL.Controllers
             return View(studentModelView);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null)
+                return BadRequest();
+
+            try
+            {
+                var check = await _service.StudentService.RemoveStudentAsync(id.Value);
+                if (check > 0)
+                {
+                    TempData["Message"] = "The Student Delete Successfully";
+                    TempData["Status"] = "success";
+                }
+                else
+
+                {
+                    TempData["Message"] = "The Student does not Delete Successfully";
+                    TempData["Status"] = "danger";
+                }
+                return RedirectToAction("Index");
+            }
+            catch
+            (Exception ex)
+            {
+
+                if (_env.IsDevelopment())
+                    ModelState.AddModelError(string.Empty, "Not Delete");
+                else
+                    _log.LogError(string.Empty, ex.Message);
+
+            }
+            return RedirectToAction(actionName: "Error", controllerName: "Home");
+        }
+        [HttpGet]
+        public async Task<IActionResult> Details(int? id )
+        {
+            if(!id.HasValue)
+                return BadRequest();
+            var studentDetails=await _service.StudentService.GetStudentByIdAsync(id.Value);
+            if (studentDetails == null)
+                return NotFound(); 
+
+            return View(studentDetails);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (!id.HasValue)
+                return BadRequest();
+            var studentDetails = await _service.StudentService.GetStudentByIdAsync(id.Value);
+            if (studentDetails == null)
+                return NotFound();
+            var UpdateStudent = new UpdateStudnetModelView()
+            {
+                Code = studentDetails.Code,
+                Lname = studentDetails.LName,
+                Fname = studentDetails.FName,
+                Email = studentDetails.Email
+            };
+
+            return View(UpdateStudent);
+
+        }
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id,UpdateStudnetModelView model)
+        {
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    var student = new StudentDetails()
+                    {
+                        Code = model.Code,
+                        Id = id,
+                        FName = model.Fname,
+                        LName = model.Lname,
+                        Email = model.Email
+
+                    };
+                    var check = await _service.StudentService.UpdateStudentAsync(student);
+                    if (check > 0)
+                    {
+                        TempData["Message"] = "The Student Edit Successfully";
+                        TempData["Status"] = "success";
+                    }
+                    else
+
+                    {
+                        TempData["Message"] = "The Student does not Edit Successfully";
+                        TempData["Status"] = "danger";
+                    }
+                    return RedirectToAction("Index");
+
+
+
+                }
+                catch (Exception ex)
+                {
+                    if (!_env.IsDevelopment())
+                        ModelState.AddModelError(string.Empty, "No Update");
+                    else
+                    {
+                        _log.LogError(string.Empty, ex.Message);
+                        return RedirectToAction(actionName: "Error", controllerName: "Home");
+                    }
+                }
+              
+            }
+            return View(model);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
         public async Task<IActionResult> GetAsignCourses(int? StudId)
         {
             if (!StudId.HasValue)
                 return BadRequest();
-            var student =await _service.GetStudentById(StudId.Value);
+            var student =await _service.StudentService.GetStudentByIdAsync(StudId.Value);
             if (student == null)
                 return NotFound();  
 
             ViewData["StudentName"] = student.FName+ " " + student.LName;
             ViewData["StudentId"] = student.Id;
-            var AssignCourses =await _service.GetAllAssignCoursesAsync(StudId.Value);
+            var AssignCourses =await _service.StudentService.GetAllAssignCoursesAsync(StudId.Value);
             return View(AssignCourses);
         }
         [HttpPost]
@@ -86,7 +224,7 @@ namespace Ums.PL.Controllers
 
             try
             {
-                var check=await _service.RemoveAssignCourse(StudId.Value, CourseId.Value);
+                var check=await _service.StudentService.RemoveAssignCourse(StudId.Value, CourseId.Value);
                 if (check > 0)
                     return RedirectToAction("GetAsignCourses", new {StudId= StudId.Value });
                
@@ -141,7 +279,7 @@ namespace Ums.PL.Controllers
                     OldCourseId= model.OldCourseId,
                     NewCourseId= model.NewCourseId,
                 };
-                var check= await _service.UpdateAssignCourse(UpdateAssignCourse);
+                var check= await _service.StudentService.UpdateAssignCourse(UpdateAssignCourse);
 
                 if (check > 0)
                     return RedirectToAction("GetAsignCourses", new { StudId = StudId });
@@ -173,8 +311,8 @@ namespace Ums.PL.Controllers
             if(!studId.HasValue)
                 return BadRequest();
             ViewData["StudId"]=studId.Value;
-            var AssignCourse=(await _service.GetAllAssignCoursesAsync(studId.Value)).Select(a=>a.CourseId).ToList();
-            var AvaliableCourses = (await _coursesServes.GetAllCoursesAsync()).Where(c=>!AssignCourse.Contains(c.Id));
+            var AssignCourse=(await _service.StudentService.GetAllAssignCoursesAsync(studId.Value)).Select(a=>a.CourseId).ToList();
+            var AvaliableCourses = (await _service.courseService.GetAllCoursesAsync()).Where(c=>!AssignCourse.Contains(c.Id));
             return View(AvaliableCourses);
         }public async Task<IActionResult> CreateAssignCourse(int? studId,int? CourseId)
         {
@@ -187,7 +325,7 @@ namespace Ums.PL.Controllers
                 CourseId = CourseId.Value,
                 StudentId = studId.Value,
             };
-             await   _service.InsertAssignCourse(creatCourse);
+             await   _service.StudentService.InsertAssignCourse(creatCourse);
                 return RedirectToAction("AvaliableCourses", new { StudId = studId.Value });
 
             }

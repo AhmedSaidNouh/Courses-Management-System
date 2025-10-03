@@ -1,11 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Ums.PL.ModelsViews
+namespace Ums.PL.ModelsViews.Studnet
 {
-    public class StudentModelView
+    public class UpdateStudnetModelView
     {
+        public Guid Code { get; set; }
 
-        [Display(Name ="First Name")]
+        [Display(Name = "First Name")]
         [MaxLength(50)]
         public string Fname { get; set; } = null!;
         [Display(Name = "Last Name")]
@@ -17,4 +18,5 @@ namespace Ums.PL.ModelsViews
         public string Email { get; set; } = null!;
 
     }
+
 }
