@@ -11,5 +11,9 @@ namespace Ums.BLL.Services.CourseServices
     {
         Task<IEnumerable<CoursesDetails>> GetAllCoursesAsync();
         Task<int> InsertCourseAsync(CreateCourse createCourse);
+        Task<CoursesDetails?> GetCourseBytIdAsync(int id);
+        Task<int> RemoveCourseAsync(int id);
+        Task<int> UpdateCourseAsync(UpdateCourse course);
+
     }
 }
