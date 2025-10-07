@@ -69,46 +69,7 @@ namespace Ums.BLL.Services.StudentServices
 
 
 
-        public async Task<IEnumerable<AssignCoursesDetails>> GetAllAssignCoursesAsync(int StudId)
-        {
-            var Repo = _unit.GetRepository<IStudentRepository, Student>();
-            var AssignCourse = await  Repo.GetAssignCoursesAsync(StudId);
-            var AssignCoursesDetails = _map.Map<IEnumerable< AssignCourses>,IEnumerable< AssignCoursesDetails>>(AssignCourse);
-          return AssignCoursesDetails;
-        }
-
-        public async Task<int> RemoveAssignCourse(int StudeId, int CourseId)
-        {
-            var Repo = _unit.GetRepository<IStudentRepository, Student>();
-            var assignCourse=await Repo.GetAssignCoursByIdeAsync(StudeId, CourseId);
-            if(assignCourse == null)
-                return 0;
-           
-                Repo.RemoveAssignCourse(assignCourse);
-            return await _unit.SaveAsync();
-        }
-
-        public async Task<int> UpdateAssignCourse(UpdateAssignCourse UpdateCourse)
-        {//first delete
-            var Repo = _unit.GetRepository<IStudentRepository, Student>();
-          
-        var check= await RemoveAssignCourse(UpdateCourse.StudId, UpdateCourse.OldCourseId);
-            if (check == 0)
-                return 0;
-            //then assign The New
-            await InsertAssignCourse(new CreateAssignCourse() { StudentId = UpdateCourse.StudId, CourseId = UpdateCourse.NewCourseId });
-            return 1;
-         
-            
-        }
-
-        public async Task<int> InsertAssignCourse(CreateAssignCourse Assign)
-        {
-            var Repo = _unit.GetRepository<IStudentRepository, Student>();
-            var AssignCourse= _map.Map<CreateAssignCourse,AssignToCourse>(Assign);
-         await   Repo.InsertAssignCourseAsync(AssignCourse);
-            return await _unit.SaveAsync();
-        }
+       
 
     
     }

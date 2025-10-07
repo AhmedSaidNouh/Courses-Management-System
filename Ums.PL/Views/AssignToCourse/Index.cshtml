@@ -1,14 +1,15 @@
-﻿@model IEnumerable<AssignCoursesDetails>
+﻿@using Ums.BLL.DataTransferObject.AssignDtos
+@model IEnumerable<AssignCoursesDetails>
 @{
-    ViewData["Title"] = "GetAsignCourses";
+    ViewData["Title"] = "Asign Courses";
 }
 
 <h1>Hi @ViewData["StudentName"], your Assign Courses</h1>
-
+<partial name="coast_messagePartiaView" />
 
 <br />
 <br />
-<a class="btn btn-primary" asp-controller="Student" asp-action="AvaliableCourses" asp-route-StudId="@ViewData["StudentId"]">AssignCourses</a>
+<a class="btn btn-primary" asp-controller="AssignToCourse" asp-action="AvaliableCourses" asp-route-Id="@ViewData["StudentId"]">AssignCourses</a>
 <br />
 
 @if (Model?.Any() ?? false)
@@ -34,10 +35,10 @@
                     <td>@AssignCourse.AssignDate</td>
 
                     <td>
-                        <a class="btn btn-success" asp-action="UpdateAssignCourse" asp-route-StudId="@ViewData["StudentId"]" asp-route-CourseId=@AssignCourse.CourseId >
-                         Update
+                        <a class="btn btn-success" asp-action="Update" asp-route-Id="@ViewData["StudentId"]" asp-route-CourseId=@AssignCourse.CourseId>
+                            Update
                         </a>
-                        </td>
+                    </td>
 
 
 
@@ -58,7 +59,7 @@
                                         Are You Sure to Delete this Assign course?
                                     </div>
                                     <div class="modal-footer">
-                                        <form method="post" asp-action="DeleteAssignCourse" asp-controller="Student" asp-route-StudId="@ViewData["StudentId"]" asp-route-CourseId=@AssignCourse.CourseId" class="mt-4">
+                                        <form method="post" asp-action="Delete" asp-controller="AssignToCourse" asp-route-Id="@ViewData["StudentId"]" asp-route-CourseId=@AssignCourse.CourseId" class="mt-4">
                                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                             <input type="submit" value="Delete" class="btn btn-danger" />
                                         </form>
@@ -68,7 +69,7 @@
                         </div>
                     </td>
 
-                   
+
 
 
                 </tr>

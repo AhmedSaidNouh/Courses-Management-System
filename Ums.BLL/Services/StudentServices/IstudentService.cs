@@ -21,12 +21,7 @@ namespace Ums.BLL.Services.StudentServices
 
 
 
-        Task<IEnumerable<AssignCoursesDetails>> GetAllAssignCoursesAsync(int StudId);
-      
-         Task<int> RemoveAssignCourse(int StudeId, int CourseId);
-
-         Task<int> UpdateAssignCourse(UpdateAssignCourse Course);
-        Task<int> InsertAssignCourse(CreateAssignCourse Assign);
+     
 
     }
 }

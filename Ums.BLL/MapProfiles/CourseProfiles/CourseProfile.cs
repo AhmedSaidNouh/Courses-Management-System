@@ -18,8 +18,7 @@ namespace Ums.BLL.MapProfiles.CourseProfiles
            CreateMap<UpdateCourse, Course>();
 
 
-            CreateMap<AssignCourses,AssignCoursesDetails>();
-            CreateMap<CreateAssignCourse, AssignToCourse>();
+          
            
         }
     }

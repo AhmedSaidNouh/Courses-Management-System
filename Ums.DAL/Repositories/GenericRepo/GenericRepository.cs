@@ -9,7 +9,7 @@ using Ums.DAL.Shared;
 
 namespace Ums.DAL.Repositories.GenericRepository
 {
-    public class GenericRepository<T>(ApplicationContext _context) : IGenaricRepository<T> where T : BaseEntity
+    public class GenericRepository<T>(ApplicationContext _context) : IGenaricRepository<T> where T : BaseEntity 
     {
         public async Task<IEnumerable<T>> GetAllAsync()
         {
@@ -22,7 +22,7 @@ namespace Ums.DAL.Repositories.GenericRepository
             await _context.AddAsync(Entity);
         }
 
-        public async Task<T?> GetByIdAsync(int Id)
+        public async Task<T?> GetByIdAsync( int  Id)
         {
             return await _context.Set<T>().FindAsync(Id);
         }
