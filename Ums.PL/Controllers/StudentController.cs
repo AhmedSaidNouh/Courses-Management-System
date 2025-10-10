@@ -1,7 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.Collections.Specialized;
 using System.Reflection.Metadata.Ecma335;
+using System.Security.Permissions;
 using System.Threading.Tasks;
 using Ums.BLL.DataTransferObject.courses;
 using Ums.BLL.DataTransferObject.StudentDto;
@@ -14,21 +18,30 @@ using Ums.PL.ModelsViews.Studnet;
 
 namespace Ums.PL.Controllers
 {
-    public class StudentController(IMangerService _service,ILogger<StudentController> _log,IHostEnvironment _env) : Controller
+  
+    public class StudentController(IMangerService _service,IDataProtectionProvider _security,ILogger<StudentController> _log,IHostEnvironment _env) : Controller
     {
-        public async Task<IActionResult> Index()
+        private readonly IDataProtector Security = _security.CreateProtector("Id");
+       
+        [Authorize(Roles = "Student,Admin")]
+        
+        public async Task<IActionResult> Index(string?Email)
         {
-            var students = await _service.StudentService.GetAllStudentAsync();
+            var students = await _service.StudentService.GetAllStudentAsync(Email);
+           
+            foreach(var student in students)
+                student.Id=Security.Protect(student.Id);
 
             return View(students);
         }
-
-        [HttpGet]
-        public IActionResult Create()
-        {
-            return View();  
-        }
-        [HttpPost]
+        //[Authorize(Roles = "Admin")]
+        //[HttpGet]
+        //public IActionResult Create()
+        //{
+        //    return View();  
+        //}
+        [Authorize(Roles = "Admin")]
+        //[HttpPost]
         public async Task<IActionResult> Create(StudentModelView studentModelView)
         {
             if (ModelState.IsValid)
@@ -55,7 +68,7 @@ namespace Ums.PL.Controllers
                         TempData["Message"] = "The Student does not Create Successfully";
                         TempData["Status"] = "danger";
                     }
-                    return RedirectToAction("Index");
+                  //  return RedirectToAction("Index");
 
                 }
 
@@ -70,24 +83,25 @@ namespace Ums.PL.Controllers
                     else
                     {
                         _log.LogError(string.Empty,ex);
-                        return View("Error");
+                        return RedirectToAction(actionName:"Error",controllerName:"Home");
                     }
                 }
                     
             }
-
-            return View(studentModelView);
+            return RedirectToAction(controllerName:"Admin",actionName:"Index");
+            //return View(studentModelView);
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpPost]
-        public async Task<IActionResult> Delete(int? id)
+        public async Task<IActionResult> Delete(string? id)
         {
             if (id == null)
                 return BadRequest();
 
             try
             {
-                var check = await _service.StudentService.RemoveStudentAsync(id.Value);
+                int DecryptId=int.Parse(Security.Unprotect(id));
+                var check = await _service.StudentService.RemoveStudentAsync(DecryptId);
                 if (check > 0)
                 {
                     TempData["Message"] = "The Student Delete Successfully";
@@ -114,23 +128,27 @@ namespace Ums.PL.Controllers
             return RedirectToAction(actionName: "Error", controllerName: "Home");
         }
         [HttpGet]
-        public async Task<IActionResult> Details(int? id )
+        [Authorize(Roles = "Student,Admin")]
+        public async Task<IActionResult> Details(string? id )
         {
-            if(!id.HasValue)
+            if(id==null)
                 return BadRequest();
-            var studentDetails=await _service.StudentService.GetStudentByIdAsync(id.Value);
+            var DecryptId=int.Parse(Security.Unprotect(id));
+            var studentDetails=await _service.StudentService.GetStudentByIdAsync(DecryptId);
+         
             if (studentDetails == null)
-                return NotFound(); 
-
+                return NotFound();
+            studentDetails.Id = id;
             return View(studentDetails);
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpGet]
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(string? id)
         {
-            if (!id.HasValue)
+            if (id==null)
                 return BadRequest();
-            var studentDetails = await _service.StudentService.GetStudentByIdAsync(id.Value);
+            var DecryptId =int.Parse( Security.Unprotect(id));
+            var studentDetails = await _service.StudentService.GetStudentByIdAsync(DecryptId);
             if (studentDetails == null)
                 return NotFound();
             var UpdateStudent = new UpdateStudnetModelView()
@@ -144,8 +162,9 @@ namespace Ums.PL.Controllers
             return View(UpdateStudent);
 
         }
+        [Authorize(Roles = "Admin")]
         [HttpPost]
-        public async Task<IActionResult> Edit(int id,UpdateStudnetModelView model)
+        public async Task<IActionResult> Edit(string id,UpdateStudnetModelView model)
         {
             if (ModelState.IsValid)
             {
@@ -154,7 +173,7 @@ namespace Ums.PL.Controllers
                     var student = new StudentDetails()
                     {
                         Code = model.Code,
-                        Id = id,
+                        Id = Security.Unprotect(id),
                         FName = model.Fname,
                         LName = model.Lname,
                         Email = model.Email
@@ -203,146 +222,11 @@ namespace Ums.PL.Controllers
 
 
 
-        public async Task<IActionResult> GetAsignCourses(int? StudId)
-        {
-            if (!StudId.HasValue)
-                return BadRequest();
-            var student =await _service.StudentService.GetStudentByIdAsync(StudId.Value);
-            if (student == null)
-                return NotFound();  
-
-            ViewData["StudentName"] = student.FName+ " " + student.LName;
-            ViewData["StudentId"] = student.Id;
-            var AssignCourses =await _service.StudentService.GetAllAssignCoursesAsync(StudId.Value);
-            return View(AssignCourses);
-        }
-        [HttpPost]
-        public async Task<IActionResult> DeleteAssignCourse(int? StudId, int? CourseId)
-        {
-            if (!StudId.HasValue || !CourseId.HasValue)
-                return BadRequest();
-
-            try
-            {
-                var check=await _service.StudentService.RemoveAssignCourse(StudId.Value, CourseId.Value);
-                if (check > 0)
-                    return RedirectToAction("GetAsignCourses", new {StudId= StudId.Value });
-               
-                else
-                {
-                    ModelState.AddModelError(string.Empty, "No deleted");
-
-                }
-            }
-            catch (Exception ex)
-            {
-                if (_env.IsDevelopment())
-                    ModelState.AddModelError(string.Empty, "No delete");
-                else
-                {
-                    _log.LogError(string.Empty, ex);
-                    return View("error");
-                }
-            }
-            return View("Error");
-        }
+      
+      
 
 
-        [HttpGet]
-        public IActionResult UpdateAssignCourse(int? StudId,int? CourseId)
-        { 
-            if(!StudId.HasValue||!CourseId.HasValue)
-                return BadRequest();
-            ViewData["StudId"] = StudId;
-            ViewData["OldCourseId"] = CourseId;
-            var updateCourse = new UpdateAssignViewModel()
-            {
-                OldCourseId = CourseId.Value,
-                NewCourseId = CourseId.Value,
-                StudId = StudId.Value,
-            };
-
-           return View(updateCourse);
-        }
-        [HttpPost]
-        public async Task<IActionResult> UpdateAssignCourse(int StudId, UpdateAssignViewModel model)
-        {
-            if(StudId!=model.StudId)
-                return BadRequest();
-
-
-            try
-            {
-                var UpdateAssignCourse = new UpdateAssignCourse()
-                {
-                    StudId = StudId,
-                    OldCourseId= model.OldCourseId,
-                    NewCourseId= model.NewCourseId,
-                };
-                var check= await _service.StudentService.UpdateAssignCourse(UpdateAssignCourse);
-
-                if (check > 0)
-                    return RedirectToAction("GetAsignCourses", new { StudId = StudId });
-
-                else
-                {
-                    ModelState.AddModelError(string.Empty, "No deleted");
-
-                }
-
-            }
-            catch (Exception ex)
-            {
-                if (_env.IsDevelopment())
-                    ModelState.AddModelError(string.Empty, "No delete");
-                else
-                {
-                    _log.LogError(string.Empty, ex);
-                  
-                }
-            }
-            return View("Error");
-
-
-           
-        }
-       public async Task<IActionResult> AvaliableCourses(int? studId)
-        {
-            if(!studId.HasValue)
-                return BadRequest();
-            ViewData["StudId"]=studId.Value;
-            var AssignCourse=(await _service.StudentService.GetAllAssignCoursesAsync(studId.Value)).Select(a=>a.CourseId).ToList();
-            var AvaliableCourses = (await _service.courseService.GetAllCoursesAsync()).Where(c=>!AssignCourse.Contains(c.Id));
-            return View(AvaliableCourses);
-        }public async Task<IActionResult> CreateAssignCourse(int? studId,int? CourseId)
-        {
-            if(!studId.HasValue||!CourseId.HasValue)
-                return BadRequest();
-
-            try
-            { var creatCourse= new CreateAssignCourse()
-            {
-                CourseId = CourseId.Value,
-                StudentId = studId.Value,
-            };
-             await   _service.StudentService.InsertAssignCourse(creatCourse);
-                return RedirectToAction("AvaliableCourses", new { StudId = studId.Value });
-
-            }
-            catch (Exception ex)
-            {
-                if (_env.IsDevelopment())
-                    ModelState.AddModelError(string.Empty, "No delete");
-                else
-                {
-                    _log.LogError(string.Empty, ex);
-                   
-                }
-
-            }
-            return View("Erorr");
-          
-        }
-
+      
+     
     }
 }

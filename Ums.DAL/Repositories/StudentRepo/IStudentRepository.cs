@@ -11,12 +11,6 @@ namespace Ums.DAL.Repositories.StudentRepo
 {
     public interface IStudentRepository:IGenaricRepository<Student>
     {
-        Task<IEnumerable<AssignCourses>> GetAssignCoursesAsync(int StudId);
-        Task<AssignToCourse?> GetAssignCoursByIdeAsync(int Studid, int CourseId);
-
-     
-        void RemoveAssignCourse(AssignToCourse Assign);
-
-        Task InsertAssignCourseAsync(AssignToCourse Assign);
+        Task<Student?> GetByEmailAsync(string Email);
     }
 }

@@ -9,7 +9,7 @@ namespace Ums.BLL.DataTransferObject.StudentDto
 {
    public class StudentDetails
     {
-        public int Id { get; set; }
+        public string Id { get; set; } = null!;
         [Display(Name ="First Name")]
         public string FName { get; set; } = null!;
         [Display(Name = "Last Name")]

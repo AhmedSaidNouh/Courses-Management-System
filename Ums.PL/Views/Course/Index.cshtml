@@ -8,7 +8,10 @@
 
 <br />
 <br />
-<a class="btn btn-primary" asp-controller="Course" asp-action="Create">Create Course</a>
+@if (User.IsInRole("Admin"))
+{
+    <a class="btn btn-primary" asp-controller="Course" asp-action="Create">Create Course</a>
+}
 <br />
 
 @if (Model?.Any() ?? false)
@@ -18,9 +21,13 @@
             <tr>
                 <th>@Html.DisplayNameFor(s => s.Code)</th>
                 <th>@Html.DisplayNameFor(s => s.Name)</th>
+
                 <th>Details</th>
-                <th>Update</th>
-                <th>Delete</th>
+                @if (User.IsInRole("Admin"))
+                {
+                    <th>Update</th>
+                    <th>Delete</th>
+                }
           
             </tr>
         </thead>
@@ -31,11 +38,12 @@
 
                     <td>@course.Code</td>
                     <td>@course.Name</td>
-                    <partial name="PartialsViews/_butonsPartialView" model="@course.Id" />
+                    <partial name="PartialsViews/_butonsPartialView" model="@course.Id.ToString()" />
 
-
-                    <td>
-                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-@course.Id">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <td>
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-@course.Id">
                             <i class="fas fa-trash"></i> Delete
                         </button>
                         <!-- Delete Modal -->
@@ -59,6 +67,7 @@
                             </div>
                         </div>
                     </td>
+                    }
                 </tr>
             }
         </tbody>

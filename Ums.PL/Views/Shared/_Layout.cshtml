@@ -1,4 +1,8 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims
+
+
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -12,7 +16,9 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-               
+                <div>
+                  
+                </div>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -22,15 +28,45 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
+                          @if(User.IsInRole("Admin"))
+                        {
+                             <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Admin" asp-action="Index">Users</a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Student" asp-action="Index">Students</a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Role" asp-action="Index">Roles</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Admin") || User.IsInRole("Student"))
+                        {
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Course" asp-action="Index">Courses</a>
-                        </li>
-                       
+                              <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Course" asp-action="Index">Courses</a>
+                            </li>
+                            
+                            <li class="nav-item">
+                                  @if (User.IsInRole("Admin") )
+                                  {
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Student" asp-action="Index">Students</a>
+                                }
+                                else
+                                {
+                                      <a class="nav-link text-dark" asp-area="" asp-controller="Student" asp-route-Email="@User.FindFirst(ClaimTypes.Email)!.Value" asp-action="Index">Your Data</a>
+                                }
+                            </li>
+
+                          
+                        }
+                           <li class="nav-item">
+                            <a class="nav-link text-dark" asp-action="ChangePassword" asp-controller="Account">Change Password</a>
+                           </li>
+                           <li class="nav-item ms-auto">
+                            <a class="btn btn-danger" asp-action="SignOut" asp-controller="Account">Sign out</a>
+                           </li>
+                          
+                      
+
                     </ul>
                 </div>
             </div>

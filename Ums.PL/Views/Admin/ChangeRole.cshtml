@@ -1,0 +1,28 @@
+﻿@model IEnumerable<string> 
+@{
+    ViewData["Title"] = "ChangeRole";
+    var Roles = new SelectList(Model);
+}
+
+
+<h1>ChangeRole</h1>
+
+
+<div class="row justify-content-center align-content-center mt-3">
+    <form method="post" asp-controller="Admin" asp-action="ChangeRole" asp-route-OldRole="@ViewData[ "OldRole"]" class="row col-8">
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-group mb-3 col-6">
+            <label class="form-label">Roles:</label>
+            <select name="RoleName" asp-items="Roles" class="form-control" required>
+                <option value="">Select Role</option>
+            </select>
+          
+        </div>
+
+        <div class="mt-4 m-auto">
+            <input class="btn btn-primary" type="submit" value="Save" />
+            <a asp-action="Index" class="btn btn-outline-dark">Back to list</a>
+        </div>
+    </form>
+</div>
