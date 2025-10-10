@@ -76,6 +76,12 @@ namespace Ums.PL.Controllers
             var role=await _roleManger.FindByIdAsync(DecryptId);
             if(role == null)
                 return NotFound();
+            if (role.Name!.ToLower()=="admin"|| role.Name!.ToLower() == "student"||role.Name!.ToLower() == "visitor")
+            {
+                TempData["Message"] = "Cant Edit This Role";
+                TempData["Status"] = "danger";
+                return RedirectToAction("Index");
+            }
             var RoleView = _map.Map<IdentityRole, RolesModelView>(role);
             RoleView.RoleId = Id;
             return View(RoleView);
@@ -127,6 +133,12 @@ namespace Ums.PL.Controllers
                 var role = await _roleManger.FindByIdAsync(DecryptId);
                 if (role == null)
                     return NotFound();
+                if (role.Name!.ToLower() == "admin" || role.Name!.ToLower() == "student" || role.Name!.ToLower() == "visitor")
+                {
+                    TempData["Message"] = "Cant Delete This Role";
+                    TempData["Status"] = "danger";
+                    return RedirectToAction("Index");
+                }
                 var check =await _roleManger.DeleteAsync(role);
                 if (check.Succeeded)
                 {
