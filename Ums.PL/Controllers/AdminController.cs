@@ -94,11 +94,18 @@ namespace Ums.PL.Controllers
         [HttpPost] 
         public async Task<IActionResult> Delete(string Id)
         {
-            if(Id==null) return BadRequest();
+           
+            if (Id==null) return BadRequest();
             try
             {
                 var DecryptId = Security.Unprotect(Id);
                 var user = await _userManger.FindByIdAsync(DecryptId);
+                if (user != null && user.Email!.ToLower() == "aaahmednouh@gmail.com")
+                {
+                    TempData["Message"] = "Cant Delete The  Bose Admin";
+                    TempData["Status"] = "danger";
+                    return RedirectToAction("Index");
+                }
                 if (user != null)
                 {
                     var check = await _userManger.DeleteAsync(user);
@@ -132,7 +139,15 @@ namespace Ums.PL.Controllers
         }
         public async Task<IActionResult> ChangeRole(string Id,string OldRole)
         {
-          
+            var DecryptId = Security.Unprotect(Id);
+            var user = await _userManger.FindByIdAsync(DecryptId);
+            if (user != null &&  user.Email!.ToLower()=="aaahmednouh@gmail.com")
+            {
+                TempData["Message"] = "Cant Change The Role of Bose Admin";
+                TempData["Status"] = "danger";
+                return RedirectToAction("Index");
+            }
+
             var Roles =await _role.Roles.Select(r=>r.Name).ToListAsync();
             ViewData["OldRole"] = OldRole;
             return View(Roles);
