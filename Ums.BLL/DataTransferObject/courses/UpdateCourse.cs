@@ -8,7 +8,7 @@ namespace Ums.BLL.DataTransferObject.courses
 {
     public class UpdateCourse
     {
-        public int Id { get; set; }
+        public string Id { get; set; }=null!;
         public Guid Code { get; set; }
         public string Name { get; set; } = null!;
     }

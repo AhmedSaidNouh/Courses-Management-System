@@ -6,11 +6,13 @@ using System.Text;
 using System.Threading.Tasks;
 using Ums.DAL.Data.Contexts;
 using Ums.DAL.Models;
+using Ums.DAL.Repositories.AdminRepo;
 using Ums.DAL.Repositories.AssignToCourseRepo;
 using Ums.DAL.Repositories.CourseRepo;
 using Ums.DAL.Repositories.GenericRepository;
 using Ums.DAL.Repositories.StudentRepo;
 using Ums.DAL.Shared;
+using Ums.DAL.ViewsModels;
 
 namespace Ums.DAL.Repositories.UnitOfWork
 {
@@ -42,7 +44,13 @@ namespace Ums.DAL.Repositories.UnitOfWork
                 repositories[typeof(AssignToCourse).Name] = repo;
                 return repo;
             }
-                throw new NotImplementedException();
+            else if (typeof(TEntity).Name == typeof(AdminDetails).Name)
+            {
+                dynamic repo = new AdminRepository(context);
+                repositories[typeof(AdminDetails).Name] = repo;
+                return repo;
+            }
+            throw new NotImplementedException();
         }
 
         //private readonly Lazy<IStudentRepository> _StudentRepository=new Lazy<IStudentRepository>(()=>new StudentRepository(context));

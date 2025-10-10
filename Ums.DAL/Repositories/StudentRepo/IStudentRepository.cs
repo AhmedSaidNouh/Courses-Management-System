@@ -11,6 +11,6 @@ namespace Ums.DAL.Repositories.StudentRepo
 {
     public interface IStudentRepository:IGenaricRepository<Student>
     {
-       
+        Task<Student?> GetByEmailAsync(string Email);
     }
 }

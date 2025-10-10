@@ -19,7 +19,10 @@ namespace Ums.DAL.Repositories.StudentRepo
             this._context = _context;
         }
 
-     
-   
+        public Task<Student?> GetByEmailAsync(string Email)
+        {
+            var student = _context.students.Where(s => s.Email == Email).FirstOrDefaultAsync();
+         return student;
+        }
     }
 }

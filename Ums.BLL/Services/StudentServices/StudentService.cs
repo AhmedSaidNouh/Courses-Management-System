@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,10 +19,10 @@ namespace Ums.BLL.Services.StudentServices
     {
      
 
-        public async Task<IEnumerable<StudentsDetails>> GetAllStudentAsync()
+        public async Task<IEnumerable<StudentsDetails>> GetAllStudentAsync(string?Email)
         {
             var Repo = _unit.GetRepository<IStudentRepository, Student>();
-            var students= await Repo.GetAllAsync();
+            var students= await Repo.GetAllAsync(e=>(Email.IsNullOrEmpty()||e.Email==Email));
             var studentsDetails=_map.Map<IEnumerable< Student>,IEnumerable<StudentsDetails>>(students);
             return studentsDetails;
         }
@@ -61,16 +62,12 @@ namespace Ums.BLL.Services.StudentServices
        
         }
 
+        public async Task<StudentDetails?> GetSudnetByEmailAsync(string Email)
+        {
+            var Repo = _unit.GetRepository<IStudentRepository, Student>();
+            var studentDetais=await Repo.GetByEmailAsync(Email);
 
-
-
-
-
-
-
-
-       
-
-    
+            return studentDetais == null ? null : _map.Map<Student, StudentDetails>(studentDetais);
+        }
     }
 }

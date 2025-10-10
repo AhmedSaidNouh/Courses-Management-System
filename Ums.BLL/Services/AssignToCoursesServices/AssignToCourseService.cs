@@ -61,9 +61,9 @@ namespace Ums.BLL.Services.AssignToCoursesServices
         {
             var AssignCourse =(await GetAllAssignCoursesAsync(StudId)).Select(a => a.CourseId).ToList();
             if (RemoveValueCourse != null)
-                AssignCourse.Remove(RemoveValueCourse.Value);
+                AssignCourse.Remove(RemoveValueCourse.Value.ToString());
             var CourseRepo= _unit.GetRepository<ICourseRepository, Course>();
-            var AvaliableCourses = (await CourseRepo.GetAllAsync()).Where(c => !AssignCourse.Contains(c.Id));
+            var AvaliableCourses = (await CourseRepo.GetAllAsync(c=>true)).Where(c => !AssignCourse.Contains(c.Id.ToString()));
             var courses = _map.Map<IEnumerable< Course> ,IEnumerable< CoursesDetails>>(AvaliableCourses);
             return courses;
         }

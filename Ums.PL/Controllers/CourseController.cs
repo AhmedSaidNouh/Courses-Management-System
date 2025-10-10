@@ -1,5 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
+using System.Data;
+using System.Security.Permissions;
 using System.Threading.Tasks;
 using Ums.BLL.DataTransferObject.courses;
 using Ums.BLL.Services.CourseServices;
@@ -8,20 +12,27 @@ using Ums.PL.ModelsViews.Courses;
 
 namespace Ums.PL.Controllers
 {
-    public class CourseController(IMangerService _service, ILogger<CourseController> _log, IHostEnvironment _env) : Controller
+   
+    public class CourseController(IMangerService _service,IDataProtectionProvider _security, ILogger<CourseController> _log, IHostEnvironment _env) : Controller
     {
+        private readonly IDataProtector Security = _security.CreateProtector("Id");
+        [Authorize(Roles = "Student,Admin")]
         public async Task<IActionResult> Index()
         {
             var courses = await _service.courseService.GetAllCoursesAsync();
+            foreach (var course in courses)
+                course.Id = Security.Protect(course.Id);
             return View(courses);
         }
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
 
             return View();
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(CreateCourseModelView model)
         {
             if (ModelState.IsValid)
@@ -65,24 +76,28 @@ namespace Ums.PL.Controllers
             return View(model);
 
         }
-
-        public async Task<IActionResult> Details(int? Id)
+        [Authorize(Roles = "Student,Admin")]
+        public async Task<IActionResult> Details(string? Id)
         {
-            if (!Id.HasValue)
+            if (Id==null)
                 return BadRequest();
-            var CourseDetails = await _service.courseService.GetCourseBytIdAsync(Id.Value);
-
+            var decryptId = int.Parse(Security.Unprotect(Id));
+            var CourseDetails = await _service.courseService.GetCourseBytIdAsync(decryptId);
+            if(CourseDetails==null)
+                return NotFound();
+            CourseDetails.Id = Id;
             return View(CourseDetails);
         }
-
-     
-        public async Task<IActionResult> Delete(int? id)
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(string? id)
         {
-            if (!id.HasValue)
+            if (id==null)
                 return BadRequest();
             try
             {
-                var check = await _service.courseService.RemoveCourseAsync(id.Value);
+                var decryptId =int.Parse( Security.Unprotect(id));
+                var check = await _service.courseService.RemoveCourseAsync(decryptId);
                 if (check > 0)
                 {
                     TempData["Message"] = "The Course Delete Successfully";
@@ -113,13 +128,14 @@ namespace Ums.PL.Controllers
 
 
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpGet]
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(string? id)
         {
-            if (!id.HasValue)
+            if (id==null)
                 return BadRequest();
-            var courseDetails = await _service.courseService.GetCourseBytIdAsync(id.Value);
+            var DecryptId=int.Parse( Security.Unprotect(id));
+            var courseDetails = await _service.courseService.GetCourseBytIdAsync(DecryptId);
             if (courseDetails == null)
                 return NotFound();
             var courseview = new UpdateCourseModelView()
@@ -130,11 +146,12 @@ namespace Ums.PL.Controllers
             return View(courseview);
         }
         [HttpPost]
-        public async Task<IActionResult> Edit(int id, UpdateCourseModelView model)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Edit(string id, UpdateCourseModelView model)
         {
             var editCourse = new UpdateCourse()
             {
-                Id = id,
+                Id =Security.Unprotect( id),
                 Name = model.Name,
                 Code = model.Code,
             };
