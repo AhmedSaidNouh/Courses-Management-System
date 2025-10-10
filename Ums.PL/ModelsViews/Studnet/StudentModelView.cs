@@ -4,7 +4,6 @@ namespace Ums.PL.ModelsViews.Studnet
 {
     public class StudentModelView
     {
-
         [Display(Name ="First Name")]
         [MaxLength(50)]
         public string Fname { get; set; } = null!;

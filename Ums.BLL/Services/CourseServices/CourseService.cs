@@ -17,7 +17,7 @@ namespace Ums.BLL.Services.CourseServices
         public async Task<IEnumerable<CoursesDetails>> GetAllCoursesAsync()
         {
             var Repo = _unitofwork.GetRepository<ICourseRepository,Course>();
-           var courses =await Repo.GetAllAsync();
+           var courses =await Repo.GetAllAsync(c=>true);
             var CoursesDetails= _map.Map<IEnumerable<Course>,IEnumerable<CoursesDetails>>(courses);
             return CoursesDetails;
         }

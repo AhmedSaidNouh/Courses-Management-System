@@ -14,7 +14,7 @@ namespace Ums.DAL.Repositories.UnitOfWork
     {
         //public IStudentRepository StudentRepository { get; }
         // public ICourseRepository CourseRepository { get; }
-        T GetRepository<T, TEntity>() where TEntity: BaseEntity where T:IGenaricRepository<TEntity>;
+        T GetRepository<T, TEntity>() /*where TEntity: BaseEntity where T:IGenaricRepository<TEntity>*/;
         Task<int>SaveAsync();
     }
 }

@@ -4,7 +4,7 @@
 }
 
 <h1>Avaliable Courses</h1>
-
+<partial name="coast_messagePartiaView" />
 
 @if (Model?.Any() ?? false)
 {
@@ -25,9 +25,9 @@
                     <td>@course.Code</td>
                     <td>@course.Name</td>
                     <td>
-                        <a class="btn btn-success" asp-action="CreateAssignCourse" asp-route-StudId="@ViewData[ "StudId"]" asp-route-Courseid="@course.Id">
-                       Assign
-                    </a>
+                        <a class="btn btn-success" asp-action="Create" asp-route-Id="@ViewData["StudId"]" asp-route-Courseid="@course.Id">
+                            Assign
+                        </a>
                     </td>
                 </tr>
             }
@@ -39,6 +39,11 @@ else
     <div class="alert alert-info mt-3">
         <h2>No Course Avaliable !!</h2>
     </div>
+
+  
 }
+<a class="btn btn-success" asp-action="Index" asp-route-Id="@ViewData["StudId"]">
+    Back
+</a>
 
 

@@ -1,12 +1,16 @@
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Ums.BLL;
 using Ums.BLL.Services.CourseServices;
 using Ums.BLL.Services.Manger_Services;
 using Ums.BLL.Services.StudentServices;
 using Ums.DAL.Data.Contexts;
+using Ums.DAL.Identity_Model;
 using Ums.DAL.Repositories.CourseRepo;
 using Ums.DAL.Repositories.StudentRepo;
 using Ums.DAL.Repositories.UnitOfWork;
+using Ums.PL.Profiles;
 
 namespace Ums.PL
 {
@@ -28,9 +32,21 @@ namespace Ums.PL
                 });
             builder.Services.AddScoped<IunitOfWork,UnitOfWork>();
             builder.Services.AddScoped<IMangerService,MangerService>();
-         
+           
             builder.Services.AddAutoMapper(typeof(AssemblyReference).Assembly);
-                
+            builder.Services.AddAutoMapper(m => m.AddProfile(new MapProfile()));
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
+            {
+                o.User.RequireUniqueEmail = true;
+
+            })
+               .AddEntityFrameworkStores<ApplicationContext>()
+               .AddDefaultTokenProviders();
+            builder.Services.ConfigureApplicationCookie(o =>
+            {
+                o.AccessDeniedPath = "/Home/AccessDenied";
+            });
+
             #endregion
 
             var app = builder.Build();
@@ -48,6 +64,8 @@ namespace Ums.PL
             app.UseStaticFiles();
 
             app.UseRouting();
+            app.UseAuthentication();
+           
 
             app.UseAuthorization();
 

@@ -26,7 +26,10 @@
     </div>
    
     <div class="mt-4">
+         @if (User.IsInRole("Admin"))
+         {
         <a asp-action="Edit" class="btn btn-success" asp-route-Id="@Model.Id">Edit</a>
+         }
         <a asp-action="Index" class="btn btn-outline-dark">Back To list</a>
     </div>
 </div>

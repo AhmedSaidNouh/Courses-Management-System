@@ -1,4 +1,6 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,8 +14,10 @@ namespace Ums.BLL.MapProfiles.studentProfiles
 {
     public class StudentProfile:Profile
     {
+ 
          public StudentProfile()
         {
+           
             CreateMap<Student, StudentsDetails>()
                 .ForMember(des=>des.Name,o=>o.MapFrom(src=>src.FName+" "+src.LName));
             CreateMap<CreateStudent, Student>();

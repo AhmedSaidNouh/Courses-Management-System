@@ -18,6 +18,7 @@ namespace Ums.DAL.Data.Configurations
             builder.Property(s => s.FName).HasColumnType("varchar(50)");
             builder.Property(s => s.LName).HasColumnType("varchar(50)");
             builder.Property(s => s.Email).HasColumnType("varchar(50)");
+            builder.HasIndex(s => s.Email).IsUnique();
             base.Configure(builder);
         }
     }

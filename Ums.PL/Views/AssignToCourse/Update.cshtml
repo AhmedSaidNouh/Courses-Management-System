@@ -1,5 +1,5 @@
 ﻿@using Ums.BLL.Services.CourseServices
-@using Ums.BLL.Services.StudentServices
+@using Ums.BLL.Services.Manger_Services
 @model UpdateAssignViewModel
 @{
     ViewData["Title"] = "Update Assign Course";
@@ -7,15 +7,12 @@
 
 }
 
-@inject ICourseService _service
-@inject IstudentService _serviceStd
+@inject IMangerService _service
+
 
 @{
 
-    var AssignCourses = await _serviceStd.GetAllAssignCoursesAsync((int)ViewData["StudId"]!);
-    var coursesIds = AssignCourses.Select(a => a.CourseId).ToList();
-    coursesIds.Remove(Model.OldCourseId);
-    var GetAvaliableCourses = (await _service.GetAllCoursesAsync()).Where(c => !coursesIds.Contains(c.Id));
+    var GetAvaliableCourses = await _service._AssignSevice.AvaliavbleCourses(Model.StudId,Model.OldCourseId);
 
     var courses = new SelectList(GetAvaliableCourses, "Id", "Name");
 
@@ -23,7 +20,7 @@
 <h1>Update Assign Course</h1>
 
 <div class="row justify-content-center align-content-center mt-3">
-    <form method="post" asp-controller="Student" asp-action="UpdateAssignCourse"  class=" row col-8" enctype="multipart/form-data">
+    <form method="post" asp-controller="AssignToCourse" asp-action="Update"  class=" row col-8" enctype="multipart/form-data">
         <div asp-validation-summary="ModelOnly"></div>
         <div class="mt-4 m-auto">
             <input asp-for="OldCourseId" class="form-control" readonly hidden />
@@ -44,7 +41,7 @@
 
         <div class="mt-4 m-auto">
             <input class="btn btn-primary" type="submit" value="Save" />
-            <a asp-controller="Student" asp-action="GetAsignCourses" asp-route-StudId="@ViewData["StudId"]" class="btn btn-outline-dark">Back to list</a>
+            <a asp-action="Index" asp-route-Id="@Model.StudId" class="btn btn-outline-dark">Back to list</a>
         </div>
     </form>
 </div>
