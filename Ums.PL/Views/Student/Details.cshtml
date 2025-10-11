@@ -1,7 +1,12 @@
-﻿
+﻿@using System.Security.Claims
+
 @model StudentDetails
 @{
     ViewData["Title"] = "Details";
+    string? Email=null ;
+    if (@User.IsInRole("Student"))
+    {Email= @User.FindFirst(ClaimTypes.Email)!.Value;
+    }
 }
 
 
@@ -36,8 +41,8 @@
     </div>
 
     <div class="mt-4">
-        <a asp-action="Index" class="btn btn-outline-dark">Back To list</a>
-      
+       
+        <a asp-action="Index" asp-route-Email="@Email" class="btn btn-outline-dark">Back To list</a>
         @if (User.IsInRole("Admin"))
         {
             <a asp-action="Edit" class="btn btn-success" asp-route-Id="@Model.Id">Edit</a>

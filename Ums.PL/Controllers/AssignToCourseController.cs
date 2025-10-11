@@ -135,6 +135,7 @@ namespace Ums.PL.Controllers
                 NewCourseId =int.Parse(Security.Unprotect( CourseId)),
                 StudId =int.Parse(Security.Unprotect( Id)),
             };
+            ViewData["StudId"]=Id;
 
             return View(updateCourse);
         }

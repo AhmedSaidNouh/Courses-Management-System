@@ -41,7 +41,7 @@
 
         <div class="mt-4 m-auto">
             <input class="btn btn-primary" type="submit" value="Save" />
-            <a asp-action="Index" asp-route-Id="@Model.StudId" class="btn btn-outline-dark">Back to list</a>
+            <a asp-action="Index" asp-route-Id="@ViewData["StudId"]!.ToString()" class="btn btn-outline-dark">Back to list</a>
         </div>
     </form>
 </div>
